@@ -1,0 +1,4 @@
+# Toute modification du réseau ou du pipeline exige la revue du propriétaire (Module 1, TP 4)
+network.yaml            @maramta
+/netops/                @maramta
+/.github/               @maramta

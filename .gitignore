@@ -1,0 +1,15 @@
+# Secrets : JAMAIS dans Git
+.env
+*.key
+*.pem
+secrets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Exports d'équipements bruts pouvant contenir des mots de passe
+*.rsc.backup
+backups/

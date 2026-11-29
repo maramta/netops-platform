@@ -1,0 +1,50 @@
+# Source de vérité : tout le réseau de l'entreprise NetCorp est décrit ici.
+# Un changement = une Pull Request = une validation automatique = un déploiement.
+company: NetCorp
+
+devices:
+  - name: r-siege
+    vendor: mikrotik          # MikroTik CHR v7 (API REST)
+    host: 192.168.57.11
+    interfaces:
+      - { name: ether2, address: 10.10.1.1/24, comment: LAN-siege }
+      - { name: ether3, address: 172.16.0.1/30, comment: LIEN-agence1 }
+    routes:
+      - { dst: 10.20.0.0/24, gateway: 172.16.0.2 }
+
+  - name: r-agence1
+    vendor: vyos              # VyOS (API HTTP)
+    host: 192.168.57.12
+    interfaces:
+      - { name: eth1, address: 172.16.0.2/30, comment: LIEN-siege }
+      - { name: eth2, address: 10.20.0.1/24, comment: LAN-agence1 }
+    routes:
+      - { dst: 10.10.1.0/24, gateway: 172.16.0.1 }
+
+  - name: sw-edge
+    vendor: openwrt           # OpenWrt (ubus JSON-RPC)
+    host: 192.168.57.13
+    interfaces:
+      - { name: lan, address: 10.20.0.2/24, comment: IOT-agence1 }
+    routes: []
+
+  - name: fw-central
+    vendor: opnsense          # OPNsense (API REST)
+    host: 192.168.57.14
+    interfaces:
+      - { name: lan, address: 10.10.1.254/24, comment: LAN-siege }
+    routes: []
+
+# Règles de filtrage (Firewall-as-Code). Elles sont testées par la CI.
+firewall_rules:
+  - { name: lan-vers-web,     src: lan,  dst: wan, protocol: tcp, port: 443, action: accept }
+  - { name: lan-vers-dns,     src: lan,  dst: wan, protocol: udp, port: 53,  action: accept }
+  - { name: admin-ssh-interne, src: lan, dst: fw,  protocol: tcp, port: 22,  action: accept }
+  - { name: wan-vers-ssh,     src: wan,  dst: fw,  protocol: tcp, port: 22,  action: drop }
+  - { name: defaut-refus,     src: any,  dst: any, protocol: any, port: any, action: drop }
+
+# Tests de flux attendus (utilisés par la CI : "ce flux doit-il passer ?")
+flow_tests:
+  - { src: lan, dst: wan, protocol: tcp, port: 443, expect: accept }
+  - { src: wan, dst: fw,  protocol: tcp, port: 22,  expect: drop }
+  - { src: wan, dst: lan, protocol: tcp, port: 3389, expect: drop }

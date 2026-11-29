@@ -1,0 +1,22 @@
+name: CI réseau
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  valider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Valider network.yaml (IP, doublons, règles dangereuses, tests de flux)
+        run: python -m netops.validate network.yaml
+      - name: Tests unitaires des drivers
+        run: python -m pytest -q
+      # Étape suivante (phase 4) : déploiement automatique après merge sur main,
+      # via un runner auto-hébergé qui voit les VM du lab.
